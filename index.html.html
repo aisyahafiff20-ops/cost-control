@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cost Controll</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body data-tema="ungu">
+
+<div class="container">
+  <!-- LAYAR LOGIN / DAFTAR AKUN & IDENTITAS UMKM -->
+  <section id="authSection" class="card" style="max-width:440px; margin:40px auto;">
+    <h2>Cost Controll — Masuk / Daftar Akun</h2>
+    <p id="authSubtitle" style="margin-bottom:14px; font-size:0.9rem; color:#666;">
+      Masuk dengan akun kamu dan isi identitas usaha.
+    </p>
+
+    <div class="mode-switch" style="margin-bottom:14px;">
+      <button type="button" id="btnModeLogin" class="mode-btn active-keluar" onclick="setAuthMode('LOGIN')">Login</button>
+      <button type="button" id="btnModeDaftar" class="mode-btn" onclick="setAuthMode('DAFTAR')">Daftar Akun</button>
+    </div>
+
+    <form id="authForm">
+      <div style="margin-bottom:10px;">
+        <label class="step-label">Nama / Email Akun</label>
+        <input type="text" id="authUser" placeholder="Masukkan nama atau email akun" required>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="step-label">Password Akun</label>
+        <input type="password" id="authPass" placeholder="Masukkan password" required>
+      </div>
+
+      <div id="umkmFieldGroup" style="margin-bottom:10px;">
+        <label class="step-label">Identitas Usaha (Nama Usaha / Outlet)</label>
+        <input type="text" id="umkmNameInput" placeholder="Masukkan nama usaha atau outlet" required>
+      </div>
+
+      <button type="submit" id="btnSubmitAuth" class="btn-primary">Masuk ke Cost Controll</button>
+    </form>
+  </section>
+
+  <!-- APLIKASI UTAMA SETELAH LOGIN -->
+  <div id="appSection" class="hidden">
+    <header>
+      <div>
+        <h1>Cost Controll</h1>
+        <small id="umkmBadgeDisplay" style="font-weight:700; color:#666; display:block;">Usaha: -</small>
+        <div class="theme-picker" aria-label="Pilih tema warna">
+          <button type="button" class="swatch aktif" data-tema="ungu" title="Ungu"></button>
+          <button type="button" class="swatch" data-tema="lavender" title="Lavender"></button>
+          <button type="button" class="swatch" data-tema="hijau" title="Hijau"></button>
+          <button type="button" class="swatch" data-tema="peach" title="Peach"></button>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="nav-tabs">
+          <button type="button" class="tab-btn active" onclick="switchTab('timbangan')">Input Bahan Keluar / Masuk</button>
+          <button type="button" id="btnTabAudit" class="tab-btn" onclick="requestProtectedAccess('audit')">Catatan & Selisih</button>
+          <button type="button" id="btnTabResep" class="tab-btn" onclick="requestProtectedAccess('resep')">Atur Standar Resep</button>
+        </div>
+
+        <button type="button" id="btnLockCostControl" class="btn-outline" onclick="lockCostControl()">Kunci Akses</button>
+        <button type="button" class="btn-outline" onclick="logoutApp()">Keluar</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: INPUT HARIAN -->
+    <div id="tab-timbangan" class="grid-layout">
+      <div class="card">
+        <h2>Input Timbangan</h2>
+
+        <div class="mode-switch">
+          <button type="button" id="btnModeKeluar" class="mode-btn active-keluar" onclick="setMode('KELUAR')">BARANG KELUAR</button>
+          <button type="button" id="btnModeMasuk" class="mode-btn" onclick="setMode('MASUK')">BARANG MASUK</button>
+        </div>
+
+        <!-- ALUR BARANG KELUAR -->
+        <div id="sectionKeluar">
+          <span class="step-label">Menu</span>
+          <div id="menuChips" class="chip-group"></div>
+
+          <span class="step-label">Porsi (Per Katel)</span>
+          <div class="porsi-row">
+            <button type="button" class="porsi-quick selected" onclick="setPorsi(1, this)">1 katel</button>
+            <button type="button" class="porsi-quick" onclick="setPorsi(2, this)">2 katel</button>
+          </div>
+
+          <span class="step-label">Bahan yang Diambil</span>
+          <div id="bahanKeluarChips" class="chip-group"></div>
+
+          <span class="step-label">Angka Timbangan (Gram)</span>
+          <input type="number" id="inputBeratKeluar" class="big-scale-input" placeholder="0" min="1">
+
+          <span class="step-label">Yang Mengambil</span>
+          <div id="pengambilChips" class="chip-group"></div>
+        </div>
+
+        <!-- ALUR BARANG MASUK -->
+        <div id="sectionMasuk" class="hidden">
+          <span class="step-label">Pilih Bahan Masuk</span>
+          <div id="bahanMasukChips" class="chip-group"></div>
+
+          <span class="step-label">Angka Ditimbang (Gram)</span>
+          <input type="number" id="inputBeratMasuk" class="big-scale-input" placeholder="0" min="1">
+
+          <span class="step-label">Yang Memasukkan</span>
+          <div id="pemasukanChips" class="chip-group"></div>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="simpanTimbangan()">SIMPAN CATATAN</button>
+      </div>
+
+      <div class="card">
+        <h2>Info Input Hari Ini</h2>
+        <p style="font-size:0.9rem; color:#666; margin-bottom:12px;">
+          Halaman ini khusus untuk pencatatan harian. Catatan lengkap, catatan selisih, dan pengaturan standar resep hanya dapat dibuka dengan password Cost Control.
+        </p>
+        <div id="todayCountSummary" class="audit-banner banner-clean">
+          Total input tercatat hari ini: 0 transaksi.
+        </div>
+
+        <span class="step-label" style="margin-top:16px;">Stok Real-Time Tiap Bahan</span>
+        <div id="realtimeStockList" class="stok-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CATATAN & CATATAN SELISIH (KHUSUS PASSWORD) -->
+    <div id="tab-audit" class="card hidden">
+      <div class="audit-controls">
+        <div class="filter-pills">
+          <button type="button" class="pill-btn active" id="pillSelisih" onclick="setViewFilter('SELISIH')">Catatan Selisih</button>
+          <button type="button" class="pill-btn" id="pillSemua" onclick="setViewFilter('SEMUA')">Semua Catatan</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="date" id="filterTanggal" onchange="renderLogs()" style="padding:6px 10px; font-size:0.85rem;">
+          <button type="button" class="btn-outline" onclick="exportCSV()">Export CSV</button>
+        </div>
+      </div>
+
+      <div id="auditBanner" class="audit-banner banner-clean">
+        Tidak ada selisih pada tanggal yang dipilih.
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Jam & Orang</th>
+              <th>Jenis / Menu & Porsi Katel</th>
+              <th>Bahan</th>
+              <th>Standar</th>
+              <th>Aktual</th>
+              <th>Selisih</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: ATUR STANDAR RESEP & PASSWORD (KHUSUS PASSWORD) -->
+    <div id="tab-resep" class="grid-layout hidden">
+      <div class="card">
+        <h2>Atur Standar Resep (Per 1 Katel / Bakul)</h2>
+        <form id="recipeForm">
+          <div style="margin-bottom:10px;">
+            <label class="step-label">Nama Menu</label>
+            <input type="text" id="newMenuName" placeholder="Masukkan nama menu" required>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="step-label">Nama Bahan</label>
+            <input type="text" id="newIngredientName" placeholder="Masukkan nama bahan" required>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="step-label">Standar Berat Bersih / 1 Katel (Gram)</label>
+            <input type="number" id="newStdGram" min="1" placeholder="Masukkan standar gram" required>
+          </div>
+          <button type="submit" class="btn-primary">Simpan Standar Resep</button>
+        </form>
+
+        <h2 style="margin-top:24px;">Daftar Nama Orang (Mengambil / Memasukkan)</h2>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="newStaffName" placeholder="Masukkan nama orang">
+          <button type="button" class="btn-outline" onclick="addStaff()" style="white-space:nowrap;">+ Tambah</button>
+        </div>
+        <div id="staffManageList" class="chip-group"></div>
+
+        <h2 style="margin-top:24px;">Ubah Password Cost Control</h2>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="newAdminPassInput" placeholder="Masukkan password baru">
+          <button type="button" class="btn-outline" onclick="updateAdminPassword()" style="white-space:nowrap;">Update</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Standar Resep Aktif</h2>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Menu</th>
+                <th>Bahan</th>
+                <th>Standar / 1 Katel</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="recipeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Tersimpan!</div>
+
+<script src="script.js"></script>
+</body>
+</html>
