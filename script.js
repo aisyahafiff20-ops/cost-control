@@ -740,13 +740,22 @@ async function addStaff() {
   if (inputEl) inputEl.value = "";
 }
 
-function hapusStaff(nama) {
+async function hapusStaff(nama) {
   state.staff = state.staff.filter(n => n !== nama);
   if (selectedPengambil === nama) selectedPengambil = "";
   if (selectedPemasukan === nama) selectedPemasukan = "";
   saveState();
   renderAllChips();
   renderStaffManageList();
+  showToast("Nama orang dihapus.");
+
+  if (sb) {
+    const { error } = await sb.from("staff").delete().eq("nama", nama);
+    if (error) {
+      console.error("Error delete staff:", error.message);
+      showToast(`Gagal hapus di Supabase: ${error.message}`);
+    }
+  }
 }
 
 function renderStaffManageList() {
