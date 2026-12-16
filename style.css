@@ -1,12 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 :root {
-  --bg-page: #fdf2f8;
-  --bg-card: #ffffff;
+  --bg-page: #fbcfe8;
+  --bg-card: #fdf2f8;
+  --bg-sub: #fce7f3;
   --text-main: #2e1065;
   --text-muted: #6b7280;
   --accent: #7e22ce;
   --accent-hover: #6b21a8;
   --accent-soft: #f3e8ff;
-  --border-color: #e9d5ff;
+  --border-color: #f9a8d4;
   --banner-clean-bg: #dcfce7;
   --banner-clean-text: #166534;
   --banner-warn-bg: #fef3c7;
@@ -15,50 +18,54 @@
 
 body[data-tema="ungu"],
 [data-tema="ungu"] {
-  --bg-page: #fdf2f8;
-  --bg-card: #ffffff;
+  --bg-page: #fbcfe8;
+  --bg-card: #fdf2f8;
+  --bg-sub: #fce7f3;
   --text-main: #2e1065;
   --text-muted: #6b7280;
   --accent: #7e22ce;
   --accent-hover: #6b21a8;
   --accent-soft: #f3e8ff;
-  --border-color: #e9d5ff;
+  --border-color: #f9a8d4;
 }
 
 body[data-tema="lavender"],
 [data-tema="lavender"] {
-  --bg-page: #eef2ff;
-  --bg-card: #ffffff;
-  --text-main: #1e1b4b;
-  --text-muted: #646287;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: #e0e7ff;
-  --border-color: #c7d2fe;
+  --bg-page: #bfdbfe;
+  --bg-card: #eff6ff;
+  --bg-sub: #dbeafe;
+  --text-main: #1e3a8a;
+  --text-muted: #475569;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #dbeafe;
+  --border-color: #93c5fd;
 }
 
 body[data-tema="hijau"],
 [data-tema="hijau"] {
-  --bg-page: #ecfdf5;
-  --bg-card: #ffffff;
+  --bg-page: #bbf7d0;
+  --bg-card: #ecfdf5;
+  --bg-sub: #d1fae5;
   --text-main: #064e3b;
   --text-muted: #4b6353;
   --accent: #059669;
   --accent-hover: #047857;
   --accent-soft: #d1fae5;
-  --border-color: #a7f3d0;
+  --border-color: #86efac;
 }
 
 body[data-tema="peach"],
 [data-tema="peach"] {
-  --bg-page: #fffbeb;
-  --bg-card: #ffffff;
+  --bg-page: #fde68a;
+  --bg-card: #fffbeb;
+  --bg-sub: #fef3c7;
   --text-main: #78350f;
   --text-muted: #785d50;
   --accent: #d97706;
   --accent-hover: #b45309;
   --accent-soft: #fef3c7;
-  --border-color: #fde68a;
+  --border-color: #fcd34d;
 }
 
 * {
@@ -68,10 +75,12 @@ body[data-tema="peach"],
 body {
   margin: 0;
   padding: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg-page);
   color: var(--text-main);
   line-height: 1.5;
+  transition: background-color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
 }
 
 .hidden {
@@ -95,12 +104,13 @@ header {
   border-radius: 16px;
   padding: 16px 20px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 header h1 {
   margin: 0;
   font-size: 1.5rem;
+  font-weight: 800;
   color: var(--accent);
 }
 
@@ -113,8 +123,6 @@ header h1 {
   background: #ffffff;
   border: 1.5px solid var(--border-color);
   border-radius: 999px;
-  width: auto;
-  height: auto;
 }
 
 .theme-picker .swatch {
@@ -130,21 +138,10 @@ header h1 {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.theme-picker .swatch[data-tema="ungu"] {
-  background: #c084fc;
-}
-
-.theme-picker .swatch[data-tema="lavender"] {
-  background: #a5b4fc;
-}
-
-.theme-picker .swatch[data-tema="hijau"] {
-  background: #6ee7b7;
-}
-
-.theme-picker .swatch[data-tema="peach"] {
-  background: #d97706;
-}
+.theme-picker .swatch[data-tema="ungu"] { background: #c084fc; }
+.theme-picker .swatch[data-tema="lavender"] { background: #60a5fa; }
+.theme-picker .swatch[data-tema="hijau"] { background: #34d399; }
+.theme-picker .swatch[data-tema="peach"] { background: #f59e0b; }
 
 .theme-picker .swatch.aktif {
   box-shadow: 0 0 0 2.5px var(--text-main);
@@ -162,8 +159,9 @@ header h1 {
   padding: 9px 14px;
   border-radius: 10px;
   border: 1px solid var(--border-color);
-  background: var(--bg-card);
+  background: #ffffff;
   color: var(--text-main);
+  font-family: inherit;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -198,12 +196,13 @@ header h1 {
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 20px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .card h2 {
   margin: 0 0 14px;
   font-size: 1.15rem;
+  font-weight: 700;
   color: var(--accent);
 }
 
@@ -218,15 +217,17 @@ header h1 {
   padding: 11px 14px;
   border-radius: 10px;
   border: 1.5px solid var(--border-color);
-  background: var(--bg-card);
+  background: #ffffff;
   color: var(--text-main);
+  font-family: inherit;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
-.mode-btn.active-keluar {
+.mode-btn.active-keluar,
+.mode-btn.active-masuk {
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);
@@ -248,12 +249,13 @@ header h1 {
 }
 
 .porsi-quick {
-  min-width: 96px;
-  padding: 10px 16px;
+  min-width: 72px;
+  padding: 10px 14px;
   border-radius: 12px;
   border: 1.5px solid var(--border-color);
-  background: var(--bg-card);
+  background: #ffffff;
   color: var(--text-main);
+  font-family: inherit;
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
@@ -271,27 +273,33 @@ header h1 {
   border-color: var(--accent);
 }
 
-/* KEMBALIKAN SUSUNAN CHIP MENU & BAHAN AGAR TURUN RAPI KE BAWAH */
+/* Susunan chip menu & bahan rapi + scrollable kalau panjang */
 .chip-group {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 6px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .chip-btn {
   padding: 8px 13px;
   border-radius: 999px;
   border: 1px solid var(--border-color);
-  background: var(--accent-soft);
+  background: #ffffff;
   color: var(--text-main);
-  font-size: 0.85rem;
+  font-family: inherit;
+  font-size: 0.84rem;
   font-weight: 600;
+  text-transform: capitalize;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .chip-btn:hover {
+  background: var(--accent-soft);
   border-color: var(--accent);
 }
 
@@ -310,7 +318,7 @@ header h1 {
 
 .stok-item {
   border: 1px solid var(--border-color);
-  background: var(--accent-soft);
+  background: #ffffff;
   border-radius: 12px;
   padding: 10px 12px;
 }
@@ -336,6 +344,7 @@ input[type="date"] {
   border: 1.5px solid var(--border-color);
   background: #ffffff;
   color: var(--text-main);
+  font-family: inherit;
   font-size: 0.95rem;
 }
 
@@ -359,6 +368,7 @@ input:focus {
   border: none;
   background: var(--accent);
   color: #ffffff;
+  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
@@ -373,8 +383,9 @@ input:focus {
   padding: 8px 13px;
   border-radius: 10px;
   border: 1.5px solid var(--accent);
-  background: transparent;
+  background: #ffffff;
   color: var(--accent);
+  font-family: inherit;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
@@ -403,8 +414,9 @@ input:focus {
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--border-color);
-  background: var(--bg-card);
+  background: #ffffff;
   color: var(--text-main);
+  font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -453,7 +465,7 @@ td {
 }
 
 th {
-  background: var(--accent-soft);
+  background: var(--bg-sub);
   color: var(--text-main);
   font-weight: 700;
 }
